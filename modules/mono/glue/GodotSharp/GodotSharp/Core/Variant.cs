@@ -7,8 +7,9 @@ namespace Godot;
 #nullable enable
 
 // TODO: Disabled because it is a false positive, see https://github.com/dotnet/roslyn-analyzers/issues/6151
+[Union]
 #pragma warning disable CA1001 // Types that own disposable fields should be disposable
-public partial struct Variant : IDisposable
+public partial struct Variant : IDisposable, IUnion
 #pragma warning restore CA1001
 {
     internal godot_variant.movable NativeVar;
@@ -110,6 +111,12 @@ public partial struct Variant : IDisposable
 
     public override string ToString() => AsString();
 
+    // needed for C# unions
+    public bool HasValue => VariantType != Type.Nil;
+
+    // needed for C# unions
+    public object? Value => Obj;
+
     public object? Obj =>
         _obj ??= NativeVar.DangerousSelfRef.Type switch
         {
@@ -155,6 +162,417 @@ public partial struct Variant : IDisposable
             Type.Max or _ =>
                 throw new InvalidOperationException($"Invalid Variant type: {NativeVar.DangerousSelfRef.Type}"),
         };
+
+    // needed for C# unions
+    public Variant(bool from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(char from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(sbyte from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(short from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(int from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(long from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(byte from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(ushort from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(uint from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(ulong from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(float from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(double from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(string from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(Vector2 from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Vector2I from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Rect2 from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Rect2I from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(Vector3 from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Vector3I from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Transform2D from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(Vector4 from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Vector4I from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Plane from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Quaternion from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(Aabb from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Basis from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Transform3D from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Projection from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(Color from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(StringName from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(NodePath from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Rid from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(Callable from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Signal from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(GodotObject from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public Variant(Collections.Dictionary from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+    public Variant(Collections.Array from) => this = CreateTakingOwnershipOfDisposableValue(VariantUtils.CreateFrom(from));
+
+    public bool TryGetValue(out bool value)
+    {
+        if (VariantType == Type.Bool)
+        {
+            value = AsBool();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out long value)
+    {
+        if (VariantType == Type.Int)
+        {
+            value = AsInt64();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out int value)
+    {
+        if (VariantType == Type.Int)
+        {
+            value = AsInt32();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out float value)
+    {
+        if (VariantType == Type.Float)
+        {
+            value = AsSingle();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out double value)
+    {
+        if (VariantType == Type.Float)
+        {
+            value = AsDouble();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out string value)
+    {
+        if (VariantType == Type.String)
+        {
+            value = AsString();
+            return true;
+        }
+
+        value = default!;
+        return false;
+    }
+
+    public bool TryGetValue(out StringName value)
+    {
+        if (VariantType == Type.StringName)
+        {
+            value = AsStringName();
+            return true;
+        }
+
+        value = default!;
+        return false;
+    }
+
+    public bool TryGetValue(out Vector2 value)
+    {
+        if (VariantType == Type.Vector2)
+        {
+            value = AsVector2();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Vector2I value)
+    {
+        if (VariantType == Type.Vector2I)
+        {
+            value = AsVector2I();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Rect2 value)
+    {
+        if (VariantType == Type.Rect2)
+        {
+            value = AsRect2();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Rect2I value)
+    {
+        if (VariantType == Type.Rect2I)
+        {
+            value = AsRect2I();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Vector3 value)
+    {
+        if (VariantType == Type.Vector3)
+        {
+            value = AsVector3();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Vector3I value)
+    {
+        if (VariantType == Type.Vector3I)
+        {
+            value = AsVector3I();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Transform2D value)
+    {
+        if (VariantType == Type.Transform2D)
+        {
+            value = AsTransform2D();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Vector4 value)
+    {
+        if (VariantType == Type.Vector4)
+        {
+            value = AsVector4();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Vector4I value)
+    {
+        if (VariantType == Type.Vector4I)
+        {
+            value = AsVector4I();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Plane value)
+    {
+        if (VariantType == Type.Plane)
+        {
+            value = AsPlane();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Quaternion value)
+    {
+        if (VariantType == Type.Quaternion)
+        {
+            value = AsQuaternion();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Aabb value)
+    {
+        if (VariantType == Type.Aabb)
+        {
+            value = AsAabb();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Basis value)
+    {
+        if (VariantType == Type.Basis)
+        {
+            value = AsBasis();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Transform3D value)
+    {
+        if (VariantType == Type.Transform3D)
+        {
+            value = AsTransform3D();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Projection value)
+    {
+        if (VariantType == Type.Projection)
+        {
+            value = AsProjection();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Color value)
+    {
+        if (VariantType == Type.Color)
+        {
+            value = AsColor();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out NodePath value)
+    {
+        if (VariantType == Type.NodePath)
+        {
+            value = AsNodePath();
+            return true;
+        }
+
+        value = default!;
+        return false;
+    }
+
+    public bool TryGetValue(out Rid value)
+    {
+        if (VariantType == Type.Rid)
+        {
+            value = AsRid();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Callable value)
+    {
+        if (VariantType == Type.Callable)
+        {
+            value = AsCallable();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out Signal value)
+    {
+        if (VariantType == Type.Signal)
+        {
+            value = AsSignal();
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    public bool TryGetValue(out GodotObject value)
+    {
+        if (VariantType == Type.Object)
+        {
+            value = AsGodotObject();
+            return true;
+        }
+
+        value = default!;
+        return false;
+    }
+
+    public bool TryGetValue(out Collections.Dictionary value)
+    {
+        if (VariantType == Type.Dictionary)
+        {
+            value = AsGodotDictionary();
+            return true;
+        }
+
+        value = default!;
+        return false;
+    }
+
+    public bool TryGetValue(out Collections.Array value)
+    {
+        if (VariantType == Type.Array)
+        {
+            value = AsGodotArray();
+            return true;
+        }
+
+        value = default!;
+        return false;
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Variant From<[MustBeVariant] T>(in T from) =>
